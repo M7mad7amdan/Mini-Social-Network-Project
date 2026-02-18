@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post</title>
+
+  <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+  <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css" />
+  <script src="node_modules/axios/dist/axios.min.js"></script>
+  <script src="thirdproject.js"></script>
+
+  <style>
+    body { background-color: rgb(218, 154, 165); }
+  </style>
+</head>
+
+<body>
+  <div id="alert"></div>
+
+  <!-- =================== MODALS =================== -->
+  <div>
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginmodel" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5">Login</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form>
+              <div class="mb-3">
+                <label class="col-form-label">User Name</label>
+                <input type="text" class="form-control" id="username-input" />
+              </div>
+              <div class="mb-3">
+                <label class="col-form-label">Password</label>
+                <input type="password" class="form-control" id="password-input" />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" onclick="loginbtnclick()">Sign In</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <!-- Register Modal -->
+    <div class="modal fade" id="regmodel" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5">Register A New User</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form>
+              <div class="mb-3">
+                <label class="col-form-label">Name</label>
+                <input type="text" class="form-control" id="regname-input" />
+              </div>
+              <div class="mb-3">
+                <label class="col-form-label">User Name</label>
+                <input type="text" class="form-control" id="regusername-input" />
+              </div>
+              <div class="mb-3">
+                <label class="col-form-label">Password</label>
+                <input type="password" class="form-control" id="regpassword-input" />
+              </div>
+              <div class="mb-3">
+                <label class="col-form-label">Profile Image</label>
+                <input type="file" class="form-control" id="regimg-input" />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" onclick="regbtnclick()">Sign up</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== NAVBAR =================== -->
+  <div class="container">
+    <div class="d-flex justify-content-center">
+      <div class="col-9">
+        <nav class="navbar navbar-expand-lg bg-body-tertiary shadow-lg rounded">
+          <div class="container-fluid">
+            <a class="navbar-brand" href="thirdproject.html">MOEproject</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link active" aria-current="page" href="thirdproject.html">Home</a>
+        </li>
+       <li class="nav-item">
+          <a class="nav-link" onclick="profileclicked()" style="cursor: pointer;">Profile</a>
+        </li>
+</ul>
+
+              <!-- Login Buttons -->
+              <div class="d-flex w-100 justify-content-end" id="logindiv">
+                <button type="button" data-bs-toggle="modal" data-bs-target="#loginmodel" class="btn btn-outline-success mx-2">
+                  Login
+                </button>
+                <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#regmodel">
+                  Register
+                </button>
+              </div>
+
+              <!-- Logout Area -->
+              <div class="d-flex w-100 justify-content-end" id="logoutdiv" style="align-items: center;">
+                <img id="navuserphoto" src="/projectimgs/image.png" class="rounded-circle" style="width: 40px; height: 40px;" />
+                <b id="navusername" class="mx-2">Mohamed</b>
+                <button onclick="logout()" type="button" class="btn btn-outline-danger">Logout</button>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== POST PAGE CONTENT =================== -->
+  <div class="container" style="min-height: 1000px;">
+    <div class="d-flex justify-content-center mt-5">
+      <div class="col-lg-9">
+
+        <h1 class="mb-4">
+          <span id="usernamespan">User's</span> POST
+        </h1>
+
+        <div id="single-post"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    ui();
+
+    const params = new URLSearchParams(window.location.search);
+    const postId = params.get("postId");
+
+    if (!postId) {
+      console.log("❌ No postId in URL. Check postclicked() param name.");
+      document.getElementById("single-post").innerHTML = `
+        <div class="alert alert-warning">No postId provided in the URL.</div>
+      `;
+    } else {
+      getpost(postId);
+    }
+
+    function getpost(id) {
+      axios.get(`https://tarmeezacademy.com/api/v1/posts/${id}`)
+        .then((response) => {
+          const post = response.data.data;
+          const author = post.author;
+
+          // ===== Title =====
+          const displayName = author.name || author.username || "User";
+          document.getElementById("usernamespan").innerHTML = `${displayName}'s`;
+
+          // ===== Safe values =====
+          const postTitle = post.title ?? "";
+          const postBody = post.body ?? "";
+          const postImg = post.image ?? "";
+          const authorImg = author.profile_image ?? "/projectimgs/image.png";
+
+          // ===== Comments =====
+          const comments = post.comments ?? [];
+          let commentsHtml = "";
+
+          for (const comment of comments) {
+            const cAuthorImg = comment.author?.profile_image ?? "/projectimgs/image.png";
+            const cAuthorUsername = comment.author?.username ?? "user";
+            const cBody = comment.body ?? "";
+
+            commentsHtml += `
+              <div class="p-3 mb-2 rounded" style="background-color:Whitesmoke;">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <img src="${cAuthorImg}" class="rounded-circle" style="width:40px;height:40px;object-fit:cover;">
+                  <b>@${cAuthorUsername}</b>
+                </div>
+                <div>${cBody}</div>
+              </div>
+            `;
+          }
+
+          if (comments.length === 0) {
+            commentsHtml = `<div class="p-3 rounded" style="background-color:Whitesmoke;">No comments yet.</div>`;
+          }
+
+          // ===== Post HTML =====
+          const postcontent = `
+            <div class="card shadow-lg my-2">
+              <div class="card-header d-flex align-items-center gap-2">
+                <img src="${authorImg}" style="width: 40px; height: 40px; object-fit:cover;" class="rounded-circle border border-3" />
+                <b>@${author.username}</b>
+              </div>
+
+              <div class="card-body">
+                ${postImg ? `<img src="${postImg}" style="width: 100%;" />` : ""}
+
+                <h6 style="color: rgb(110, 107, 107);" class="mt-2">${post.created_at}</h6>
+                <h5>${postTitle}</h5>
+                <p>${postBody}</p>
+
+                <hr />
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                  <span>(${post.comments_count}) comments</span>
+                </div>
+
+                <div id="comments">
+                  ${commentsHtml}
+                </div>
+
+<div class="input-group mb-3" id="add-comment-div">
+                  <input id="comment-input" type="text" placeholder="add your comment here.." class="form-control">
+                  <button class="btn btn-outline-primary" onclick="createcommentclicked()" type="button">send</button>
+                </div>
+
+              </div>
+            </div>
+          `;
+
+          document.getElementById("single-post").innerHTML = postcontent;
+        })
+        .catch((error) => {
+          console.log(error);
+          document.getElementById("single-post").innerHTML = `
+            <div class="alert alert-danger">
+              Failed to load post. Check console for details.
+            </div>
+          `;
+        });
+    }
+    function createcommentclicked(){
+      let commentbody = document.getElementById("comment-input").value
+        let params = {
+          "body": commentbody
+        }
+        let token = localStorage.getItem("token")
+        axios.post(`https://tarmeezacademy.com/api/v1/posts/${postId}/comments`,params,{
+          headers:{
+            "authorization": `Bearer ${token}`
+          }
+        })
+         .then((response)=>{
+  getpost(postId)
+    })
+    .catch((error) => {
+    console.log(error.response?.data || error);
+    alert("Comment failed.");
+  });
+  }
+  </script>
+</body>
+</html>
